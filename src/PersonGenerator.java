@@ -7,10 +7,10 @@ import java.util.Scanner;
 
 public class PersonGenerator {
 
-    static void main(String[] args)
+    public static void main(String[] args)
     {
         Scanner in = new Scanner(System.in);
-        ArrayList<String> people = new ArrayList<>();
+        ArrayList<Person> people = new ArrayList<>();
         boolean moreData = true;
         while (moreData)
         {
@@ -18,9 +18,10 @@ public class PersonGenerator {
             String firstName = SafeInput.getNonZeroLenString(in, "Please enter your first name");
             String lastName = SafeInput.getNonZeroLenString(in, "Please enter your last name");
             String title = SafeInput.getNonZeroLenString(in, "Please enter your title");
-            int YOB = SafeInput.getRangedInt(in, "Please enter your year of birth",1,2026);
-            String record = id + "," + firstName + "," + lastName + "," + title + "," + YOB;
-            people.add(record);
+            int YOB = SafeInput.getRangedInt(in, "Please enter your year of birth", Person.MIN_YOB, Person.MAX_YOB);
+            Person person = new Person(id, firstName, lastName, title, YOB);
+            people.add(person);
+            System.out.println("Added: " + person.formalName());
 
             moreData = SafeInput.getYNConfirm(in, "Do you want to enter another person?");
         }
@@ -29,9 +30,9 @@ public class PersonGenerator {
 
         try (BufferedWriter writer = Files.newBufferedWriter(file))
         {
-            for ( String person : people )
+            for ( Person person : people )
             {
-                writer.write(person);
+                writer.write(person.toCSV());
                 writer.newLine();
             }
             System.out.println("Saved " + people.size() + " records to"+file.toAbsolutePath());
