@@ -5,13 +5,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-public class ProductWriter
+public class ProductGenerator
 {
 
-        static void main(String[] args)
+    public static void main(String[] args)
         {
             Scanner in = new Scanner(System.in);
-            ArrayList<String> people = new ArrayList<>();
+            ArrayList<Product> products = new ArrayList<>();
             boolean moreData = true;
             while (moreData)
             {
@@ -19,8 +19,9 @@ public class ProductWriter
                 String Name = SafeInput.getNonZeroLenString(in, "Please enter Product name");
                 String Description = SafeInput.getNonZeroLenString(in, "Please enter your description");
                 double Cost = SafeInput.getRangedDouble(in, "Enter the cost", 0.0, 10000.0);
-                String record = ID + "," + Name + "," + Description + "," + Cost;
-                people.add(record);
+                Product product = new Product(ID, Name, Description, Cost);
+                products.add(product);
+                System.out.println("Added: " + product.getName());
 
                 moreData = SafeInput.getYNConfirm(in, "Do you want to enter another product?");
             }
@@ -29,12 +30,12 @@ public class ProductWriter
 
             try (BufferedWriter writer = Files.newBufferedWriter(file))
             {
-                for ( String person : people )
+                for ( Product product : products )
                 {
-                    writer.write(person);
+                    writer.write(product.toCSV());
                     writer.newLine();
                 }
-                System.out.println("Saved " + people.size() + " records to"+file.toAbsolutePath());
+                System.out.println("Saved " + products.size() + " records to"+file.toAbsolutePath());
             }
             catch (IOException e)
             {

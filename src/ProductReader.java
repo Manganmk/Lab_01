@@ -3,11 +3,12 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 
 public class ProductReader
 {
 
-        static void main()
+    public static void main(String[] args)
         {
             JFileChooser chooser = new JFileChooser(".");
             chooser.setDialogTitle("Select a Product data file");
@@ -18,10 +19,7 @@ public class ProductReader
                 return;
             }
             Path file = chooser.getSelectedFile().toPath();
-            System.out.println();
-            System.out.println(String.format("%-10s %-14s %-28s %-10s", "ID#", "Name", "Description", "Cost"));
-
-            System.out.println("=".repeat(55));
+            ArrayList<Product> products = new ArrayList<>();
             try (BufferedReader reader = Files.newBufferedReader(file))
             {
                 String line;
@@ -34,12 +32,21 @@ public class ProductReader
                     String description = parts[2].trim();
                     double cost = Double.parseDouble(parts[3].trim());
 
-                    System.out.println(String.format("%-10s %-14s %-28s %-10s", id, name, description, cost));
+                    Product product = new Product(id, name, description, cost);
+                    products.add(product);
                 }
             }
             catch (IOException e)
             {
                 System.out.println("Error reading the file: " + e.getMessage());
+            }
+            System.out.println();
+            System.out.println(String.format("%-10s %-14s %-28s %-10s", "ID#", "Name", "Description", "Cost"));
+            System.out.println("=".repeat(65));
+            for (Product p : products)
+            {
+                System.out.println(String.format("%-10s %-14s %-28s %-10.2f",
+                        p.getID(), p.getName(), p.getDescription(), p.getCost()));
             }
             System.out.println("You picked:" + file.toAbsolutePath());
         }
